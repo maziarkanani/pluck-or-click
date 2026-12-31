@@ -48,7 +48,7 @@ python -m pluckcheck.evaluate --probe take.wav --output take-check.json
 
 The probe runs locally. It mixes the WAV to mono, resamples to 16 kHz and scans the original. It then injects one fault per half-second interval, skipping positions below −60 dBFS local RMS. Both shapes use the same positions and levels. The JSON contains aggregate counts. Without manual annotations, a marker on the original is an unverified alert.
 
-The [setar check](results/setar.json) uses one 245-second performance heard through one recording chain. Faults were added **after** resampling. A click captured through a microphone or encoded before resampling can look very different. The synthetic and setar figures should be read separately.
+The probe adds faults **after** resampling. A click captured through a microphone or encoded before resampling can look very different.
 
 ## Deployment boundary
 

@@ -1,6 +1,6 @@
 # Pluck or Click?
 
-A fingernail hitting a setar string can produce a spike as sharp as a digital click. When reviewing a recording, the last thing I want is a marker on every note.
+A sharp string attack can look like a digital click. Flagging both leaves the person reviewing a take with a marker on every note.
 
 **Can a detector make a better decision if it waits another 2 ms?** On a held-out set of simulated plucks, waiting caught 373 of 1,200 injected ticks. The immediate detector caught 278. The extra frame also cut false alarms on clean audio from 11 to 4 in five minutes.
 
@@ -34,7 +34,7 @@ Each method had a budget of one alert per minute on a separate calibration set. 
 
 The hard case is a quiet, filtered click. At −6 dB the delayed head found just 6 of 302 low-pass pulses. This is a conservative tool for locating a few suspect spots. A pass with no markers says very little about whether a take is clean.
 
-On [one four-minute setar take](results/setar.json), the delayed detector found 351 of 469 injected sharp ticks (74.8%) and flagged one spot on the original. This was a development check with artificial faults on a real recording. The audio is private. The [experiment notes](EXPERIMENT.md) explain how to repeat the check on another WAV.
+The [experiment notes](EXPERIMENT.md) describe how to run a paired test on a WAV file of your choice.
 
 ## Streaming
 
