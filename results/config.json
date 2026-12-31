@@ -1,0 +1,19 @@
+{
+  "clips": 3072,
+  "epochs": 30,
+  "batch": 64,
+  "frames": 256,
+  "validation_clips": 192,
+  "seed": 7,
+  "device": "cpu",
+  "torch": "2.1.2",
+  "numpy": "1.26.4",
+  "seeds": {
+    "train": 101,
+    "validation": 211,
+    "calibration": 223,
+    "development": 307,
+    "test": 359,
+    "probe": 401
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "machine": "arm64",
+  "system": "Darwin",
+  "python": "3.11.7",
+  "torch": "2.1.2",
+  "threads": 1,
+  "parameters": 6634,
+  "eager": [
+    {
+      "block_ms": 2.0,
+      "calls": 7500,
+      "p50_ms": 0.1509,
+      "p95_ms": 0.1776,
+      "p99_ms": 0.2668,
+      "rtf": 0.07811,
+      "overruns": 0
+    },
+    {
+      "block_ms": 10.0,
+      "calls": 1500,
+      "p50_ms": 0.1881,
+      "p95_ms": 0.2014,
+      "p99_ms": 0.3016,
+      "rtf": 0.01921,
+      "overruns": 0
+    },
+    {
+      "block_ms": 20.0,
+      "calls": 750,
+      "p50_ms": 0.2316,
+      "p95_ms": 0.3011,
+      "p99_ms": 0.3836,
+      "rtf": 0.01213,
+      "overruns": 0
+    }
+  ],
+  "scripted": [
+    {
+      "block_ms": 2.0,
+      "calls": 7500,
+      "p50_ms": 0.1145,
+      "p95_ms": 0.1379,
+      "p99_ms": 0.2036,
+      "rtf": 0.05978,
+      "overruns": 0
+    },
+    {
+      "block_ms": 10.0,
+      "calls": 1500,
+      "p50_ms": 0.1504,
+      "p95_ms": 0.2099,
+      "p99_ms": 0.3259,
+      "rtf": 0.01593,
+      "overruns": 0
+    },
+    {
+      "block_ms": 20.0,
+      "calls": 750,
+      "p50_ms": 0.198,
+      "p95_ms": 0.2037,
+      "p99_ms": 0.2133,
+      "rtf": 0.00994,
+      "overruns": 0
+    }
+  ]
+}

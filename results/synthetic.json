@@ -1,0 +1,228 @@
+{
+  "thresholds": {
+    "crest": 15.05635929107666,
+    "now": 0.997651219367981,
+    "wait": 0.9998480677604675
+  },
+  "clean": {
+    "crest": {
+      "seconds": 300.0,
+      "markers": 2,
+      "markers_per_min": 0.4
+    },
+    "now": {
+      "seconds": 300.0,
+      "markers": 11,
+      "markers_per_min": 2.2
+    },
+    "wait": {
+      "seconds": 300.0,
+      "markers": 4,
+      "markers_per_min": 0.8
+    }
+  },
+  "tick": {
+    "crest": {
+      "seconds": 300.0,
+      "markers": 171,
+      "markers_per_min": 34.2,
+      "injected": 1200,
+      "matched": 169,
+      "precision": 0.9883,
+      "recall": 0.1408,
+      "f1": 0.2465,
+      "by_level": {
+        "-6": {
+          "n": 302,
+          "matched": 8
+        },
+        "0": {
+          "n": 304,
+          "matched": 24
+        },
+        "6": {
+          "n": 310,
+          "matched": 51
+        },
+        "12": {
+          "n": 284,
+          "matched": 86
+        }
+      }
+    },
+    "now": {
+      "seconds": 300.0,
+      "markers": 283,
+      "markers_per_min": 56.6,
+      "injected": 1200,
+      "matched": 278,
+      "precision": 0.9823,
+      "recall": 0.2317,
+      "f1": 0.3749,
+      "by_level": {
+        "-6": {
+          "n": 302,
+          "matched": 9
+        },
+        "0": {
+          "n": 304,
+          "matched": 39
+        },
+        "6": {
+          "n": 310,
+          "matched": 81
+        },
+        "12": {
+          "n": 284,
+          "matched": 149
+        }
+      }
+    },
+    "wait": {
+      "seconds": 300.0,
+      "markers": 376,
+      "markers_per_min": 75.2,
+      "injected": 1200,
+      "matched": 373,
+      "precision": 0.992,
+      "recall": 0.3108,
+      "f1": 0.4734,
+      "by_level": {
+        "-6": {
+          "n": 302,
+          "matched": 23
+        },
+        "0": {
+          "n": 304,
+          "matched": 66
+        },
+        "6": {
+          "n": 310,
+          "matched": 111
+        },
+        "12": {
+          "n": 284,
+          "matched": 173
+        }
+      }
+    },
+    "wait_minus": {
+      "crest": {
+        "difference": 0.17,
+        "ci95": [
+          0.145,
+          0.1958
+        ]
+      },
+      "now": {
+        "difference": 0.0792,
+        "ci95": [
+          0.0608,
+          0.0992
+        ]
+      }
+    }
+  },
+  "lowpass": {
+    "crest": {
+      "seconds": 300.0,
+      "markers": 50,
+      "markers_per_min": 10.0,
+      "injected": 1200,
+      "matched": 48,
+      "precision": 0.96,
+      "recall": 0.04,
+      "f1": 0.0768,
+      "by_level": {
+        "-6": {
+          "n": 302,
+          "matched": 2
+        },
+        "0": {
+          "n": 304,
+          "matched": 6
+        },
+        "6": {
+          "n": 310,
+          "matched": 9
+        },
+        "12": {
+          "n": 284,
+          "matched": 31
+        }
+      }
+    },
+    "now": {
+      "seconds": 300.0,
+      "markers": 86,
+      "markers_per_min": 17.2,
+      "injected": 1200,
+      "matched": 79,
+      "precision": 0.9186,
+      "recall": 0.0658,
+      "f1": 0.1229,
+      "by_level": {
+        "-6": {
+          "n": 302,
+          "matched": 3
+        },
+        "0": {
+          "n": 304,
+          "matched": 7
+        },
+        "6": {
+          "n": 310,
+          "matched": 10
+        },
+        "12": {
+          "n": 284,
+          "matched": 59
+        }
+      }
+    },
+    "wait": {
+      "seconds": 300.0,
+      "markers": 155,
+      "markers_per_min": 31.0,
+      "injected": 1200,
+      "matched": 151,
+      "precision": 0.9742,
+      "recall": 0.1258,
+      "f1": 0.2229,
+      "by_level": {
+        "-6": {
+          "n": 302,
+          "matched": 6
+        },
+        "0": {
+          "n": 304,
+          "matched": 15
+        },
+        "6": {
+          "n": 310,
+          "matched": 31
+        },
+        "12": {
+          "n": 284,
+          "matched": 99
+        }
+      }
+    },
+    "wait_minus": {
+      "crest": {
+        "difference": 0.0858,
+        "ci95": [
+          0.0692,
+          0.1042
+        ]
+      },
+      "now": {
+        "difference": 0.06,
+        "ci95": [
+          0.0458,
+          0.075
+        ]
+      }
+    }
+  }
+}
