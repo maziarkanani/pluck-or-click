@@ -4,6 +4,7 @@ import torch
 
 from pluckcheck import HOP
 from pluckcheck.data import demo, example
+from pluckcheck.export import FrameRunner, export_step
 from pluckcheck.stream import Stream, load_model, scores, thresholds, triggers
 
 
@@ -77,11 +78,10 @@ def test_silence_and_injected_impulses(model):
 
 
 def test_export_preserves_gru_state(model, tmp_path):
-    path = tmp_path / "model.pt"
-    torch.jit.script(model).save(str(path))
-    scripted = torch.jit.load(str(path))
+    step, path = export_step(model, tmp_path / "model")
+    assert path.is_file()
     x = demo().audio
     reference = scores(model, x)
-    restored = scores(scripted, x, block=7)
+    restored = scores(FrameRunner(step), x, block=7)
     for mode, expected in reference.items():
         np.testing.assert_allclose(restored[mode], expected, atol=2e-5)

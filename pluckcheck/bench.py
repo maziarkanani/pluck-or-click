@@ -11,6 +11,7 @@ import torch
 
 from . import HOP, RATE
 from .data import example
+from .export import FrameRunner, export_step
 from .stream import DEFAULT, Stream, load_model, thresholds
 
 
@@ -39,26 +40,17 @@ def measure(model, cutoff, audio, size, repeats):
     )
 
 
-@torch.inference_mode()
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=DEFAULT, type=Path)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--export", type=Path, help="Save a scripted streaming module")
+    parser.add_argument("--export", type=Path, help="Output stem for a .pt2 or legacy .pt graph")
     parser.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args()
     torch.set_num_threads(1)
     model = load_model(args.model)
     cutoff = thresholds(args.model)["wait"]
     audio = example("development", 5, 5 * RATE // HOP).audio
-    scripted = torch.jit.script(model)
-    if args.export:
-        scripted.save(str(args.export))
-        scripted = torch.jit.load(str(args.export)).eval()
-    x = torch.from_numpy(audio[: 10 * HOP])[None, :]
-    torch.testing.assert_close(
-        scripted(x, scripted.initial_state(1)), model(x, model.initial_state(1))
-    )
     report = dict(
         machine=platform.machine(),
         system=platform.system(),
@@ -67,8 +59,17 @@ def main():
         threads=torch.get_num_threads(),
         parameters=sum(p.numel() for p in model.parameters()),
     )
-    for name, engine in (("eager", model), ("scripted", scripted)):
-        report[name] = [measure(engine, cutoff, audio, HOP * k, args.repeats) for k in (1, 5, 10)]
+    report["eager"] = [measure(model, cutoff, audio, HOP * k, args.repeats) for k in (1, 5, 10)]
+    if args.export:
+        step, path = export_step(model, args.export)
+        runner = FrameRunner(step)
+        x = torch.from_numpy(audio[: 10 * HOP])[None, :]
+        with torch.inference_mode():
+            torch.testing.assert_close(
+                runner(x, runner.initial_state(1)), model(x, model.initial_state(1))
+            )
+        report["format"] = path.suffix
+        report["exported"] = [measure(runner, cutoff, audio, HOP, args.repeats)]
     print(json.dumps(report, indent=2))
     args.output.write_text(json.dumps(report, indent=2) + "\n")
 

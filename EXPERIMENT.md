@@ -2,13 +2,13 @@
 
 ## Reproduce the run
 
-The reference run used Python 3.11.7, PyTorch 2.1.2, NumPy 1.26.4 and SciPy 1.11.4 on macOS arm64. These are the versions used for the reported numbers. Newer numerical libraries and other hardware can move scores near the cutoffs.
+Training and evaluation used Python 3.11.7, PyTorch 2.1.2, NumPy 1.26.4 and SciPy 1.11.4 on macOS arm64. These are the versions used for the reported numbers. Newer numerical libraries and other hardware can move scores near the cutoffs.
 
 ```bash
 python -m pip install -e '.[dev]'
 python -m pytest -q
 python -m pluckcheck.evaluate --output test.json
-python -m pluckcheck.bench --output timing.json --export detector.pt
+python -m pluckcheck.bench --output timing.json --export detector
 ```
 
 To train from scratch, choose a fresh run directory. The first command records the seeds, hyperparameters, per-epoch losses and best weights. The second calibrates the new thresholds on dry signals before running the test.
@@ -16,7 +16,7 @@ To train from scratch, choose a fresh run directory. The first command records t
 ```bash
 python -m pluckcheck.train runs/first
 python -m pluckcheck.evaluate --model runs/first --calibrate --output runs/first/test.json
-python -m pluckcheck.bench --model runs/first --output runs/first/cpu.json --export runs/first/detector.pt
+python -m pluckcheck.bench --model runs/first --output runs/first/cpu.json --export runs/first/detector
 ```
 
 The [reference run](results/config.json) used 3,072 training clips of 512 ms each, about 26 minutes in total, and 192 validation clips. The fixed front end is cached in memory. AdamW trained both heads for 30 epochs at a starting learning rate of 0.005 with cosine decay. A positive frame carries 20 times the weight of a negative. The minimum [validation loss](results/history.jsonl) occurred at epoch 19.
@@ -52,6 +52,19 @@ The [setar check](results/setar.json) uses one 245-second performance heard thro
 
 ## Deployment boundary
 
-The scripted module takes `(pcm, state)`, with float32 PCM of shape `[batch, 32 * frames]`. Start with `model.initial_state(batch)`. Carry the returned state between calls. Output logits have shape `[batch, frames, 2]`. Apply sigmoid and discard the first delayed prediction of each stream. The [Python wrapper](pluckcheck/stream.py) handles alignment, holdoff and the final padded frame.
+The [export command](pluckcheck/export.py) saves a single 2 ms step as `detector.pt2` with `torch.export` on PyTorch 2.6 and later. The older training environment uses the TorchScript fallback and writes `detector.pt`. Export in the environment where the graph will run.
 
-The benchmark warms each engine for 100 calls per block size and runs three passes over five seconds of audio. Each measurement includes the Python wrapper, feature computation, both heads and marker generation. Real-time factor is mean compute time divided by the duration of a block. A short single-thread run cannot establish hard real-time guarantees.
+The step takes `(pcm, state)`, with mono float32 PCM of shape `[1, 32]`. Initial state is a pair of zero tensors shaped `[1, 2]` and `[1, 1, 32]`. Carry the returned state between calls. Output logits have shape `[1, 1, 2]`. Apply sigmoid and discard the first delayed prediction of each stream. The [Python wrapper](pluckcheck/stream.py) handles alignment, holdoff and the final padded frame.
+
+```python
+import torch
+from pluckcheck.export import FrameRunner
+from pluckcheck.stream import Stream, thresholds
+
+step = torch.export.load("detector.pt2").module()
+stream = Stream(FrameRunner(step), thresholds()["wait"])
+```
+
+[CPU timings](results/cpu.json) used PyTorch 2.7.1. The benchmark warms each engine for 100 calls per block size and runs three passes over five seconds of audio. Each measurement includes the Python wrapper, feature computation, both heads and marker generation. Real-time factor is mean compute time divided by the duration of a block.
+
+The exported graph ran through Python. It exceeded 2 ms on 8 of 7,500 callbacks, compared with one overrun in eager mode. For a live application, keep inference on a worker thread and allow for scheduling jitter. These measurements do not establish hard real-time guarantees.

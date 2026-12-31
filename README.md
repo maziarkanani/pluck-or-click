@@ -53,6 +53,6 @@ markers.extend(stream.finish())
 print([marker.seconds for marker in markers])
 ```
 
-The 6,634-parameter model takes **0.14 ms p95** per 2 ms block on one Apple Silicon CPU thread with TorchScript. The delayed decision needs 2–4 ms of audio after a click. Larger input buffers add their own delay. The [timing run](results/cpu.json) excludes device and file I/O.
+The 6,634-parameter model took **0.29 ms p95** per 2 ms block in eager PyTorch on one Apple Silicon CPU thread. The exported graph took 0.43 ms p95. The delayed decision needs 2–4 ms of audio after a click. Larger input buffers add their own delay. The [timing run](results/cpu.json) excludes device and file I/O.
 
 [Train, evaluate and export](EXPERIMENT.md) · [Event matching](pluckcheck/metrics.py) · [Streaming tests](tests/test_stream.py)

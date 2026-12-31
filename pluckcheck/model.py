@@ -6,6 +6,7 @@ from torch import Tensor, nn
 from . import HOP
 
 State = tuple[Tensor, Tensor]
+WIDTH = 32
 
 
 class FrontEnd(nn.Module):
@@ -52,14 +53,13 @@ class FrontEnd(nn.Module):
 class Detector(nn.Module):
     """Outputs at frame t refer to t (now) and t-1 (wait)."""
 
-    def __init__(self, width: int = 32):
+    def __init__(self):
         super().__init__()
         self.front = FrontEnd()
-        self.gru = nn.GRU(21, width, batch_first=True)
-        self.now = nn.Linear(width, 1)
-        self.wait = nn.Sequential(nn.Linear(width + 21, 24), nn.SiLU(), nn.Linear(24, 1))
+        self.gru = nn.GRU(21, WIDTH, batch_first=True)
+        self.now = nn.Linear(WIDTH, 1)
+        self.wait = nn.Sequential(nn.Linear(WIDTH + 21, 24), nn.SiLU(), nn.Linear(24, 1))
 
-    @torch.jit.export
     def initial_state(self, batch: int) -> State:
         w = self.now.weight
         return w.new_zeros((batch, 2)), w.new_zeros((1, batch, w.size(1)))
