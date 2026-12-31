@@ -4,7 +4,7 @@ import torch
 
 from pluckcheck import HOP
 from pluckcheck.data import demo, example
-from pluckcheck.export import FrameRunner, export_step
+from pluckcheck.export import FrameRunner, FrameStep, export_step
 from pluckcheck.stream import Stream, load_model, scores, thresholds, triggers
 
 
@@ -85,3 +85,15 @@ def test_export_preserves_gru_state(model, tmp_path):
     restored = scores(FrameRunner(step), x, block=7)
     for mode, expected in reference.items():
         np.testing.assert_allclose(restored[mode], expected, atol=2e-5)
+
+
+@torch.inference_mode()
+def test_gru_cell_preserves_both_logits_and_memory(model):
+    # Starting with nonzero memory catches a delayed head wired to the wrong hop.
+    state = (
+        torch.tensor([[0.15, -0.3]]),
+        torch.linspace(-1, 1, model.gru.hidden_size).reshape(1, 1, -1),
+    )
+    x = torch.from_numpy(demo().audio[: 23 * HOP])[None]
+    actual = FrameRunner(FrameStep(model))(x, state)
+    torch.testing.assert_close(actual, model(x, state), atol=2e-5, rtol=1e-5)

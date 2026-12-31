@@ -54,6 +54,8 @@ The [setar check](results/setar.json) uses one 245-second performance heard thro
 
 The [export command](pluckcheck/export.py) saves a single 2 ms step as `detector.pt2` with `torch.export` on PyTorch 2.6 and later. The older training environment uses the TorchScript fallback and writes `detector.pt`. Export in the environment where the graph will run.
 
+The export copies the sequence layer’s weights into a single GRU cell. The [equivalence test](tests/test_stream.py) compares logits and final state over 23 successive frames with nonzero initial memory.
+
 The step takes `(pcm, state)`, with mono float32 PCM of shape `[1, 32]`. Initial state is a pair of zero tensors shaped `[1, 2]` and `[1, 1, 32]`. Carry the returned state between calls. Output logits have shape `[1, 1, 2]`. Apply sigmoid and discard the first delayed prediction of each stream. The [Python wrapper](pluckcheck/stream.py) handles alignment, holdoff and the final padded frame.
 
 ```python
@@ -67,4 +69,4 @@ stream = Stream(FrameRunner(step), thresholds()["wait"])
 
 [CPU timings](results/cpu.json) used PyTorch 2.7.1. The benchmark warms each engine for 100 calls per block size and runs three passes over five seconds of audio. Each measurement includes the Python wrapper, feature computation, both heads and marker generation. Real-time factor is mean compute time divided by the duration of a block.
 
-The exported graph ran through Python. It exceeded 2 ms on 8 of 7,500 callbacks, compared with one overrun in eager mode. For a live application, keep inference on a worker thread and allow for scheduling jitter. These measurements do not establish hard real-time guarantees.
+The exported graph ran through Python. It exceeded 2 ms on 6 of 7,500 callbacks. Eager mode had no overruns in this run. For a live application, keep inference on a worker thread and allow for scheduling jitter. These measurements do not establish hard real-time guarantees.
